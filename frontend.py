@@ -1,7 +1,10 @@
 import streamlit as st 
+import requests 
 
 st.set_page_config(page_title="AI Mental Health" , layout = "wide")
 st.title("Mind Space - AI Mental Health Therapist")
+
+BACK_END_URL = "http://localhost:8000/ask"
 
 # Initialise the Chat history
 if "chat_history" not in st.session_state:
@@ -11,10 +14,13 @@ if "chat_history" not in st.session_state:
 # Chat Input 
 user_input = st.chat_input("Whats on you mind today")
 if user_input:
+    # Append User message
     st.session_state.chat_history.append({"role" : "user" , "content" : user_input})
 
-    fixed_dummy_response = "I m here and its okay to feel that way i am here to help you out you can chat with me if you like to."
-    st.session_state.chat_history.append({"role" : "assistant" , "content" : fixed_dummy_response})
+    # AI Agent
+    fixed_dummy_response = requests.post(BACK_END_URL , json = {"message" : user_input})
+    st.session_state.chat_history.append({"role" : "assistant" , "content" : fixed_dummy_response.json()})
+    
 
 
 # Show messages from backend 
